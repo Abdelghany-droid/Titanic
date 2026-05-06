@@ -1,0 +1,14 @@
+{
+  "median_age": 28.0,
+  "mode_embarked": "S",
+  "feature_columns": [
+    "Sex",
+    "Age",
+    "Fare",
+    "Embarked_Q",
+    "Embarked_S",
+    "Pclass_2",
+    "Pclass_3",
+    "FamilySize"
+  ]
+}

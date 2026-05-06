@@ -1,0 +1,27 @@
+{
+  "logistic_regression": {
+    "id": "logistic_regression",
+    "display_name": "Logistic Regression",
+    "accuracy": 0.7989
+  },
+  "decision_tree": {
+    "id": "decision_tree",
+    "display_name": "Decision Tree",
+    "accuracy": 0.7989
+  },
+  "random_forest": {
+    "id": "random_forest",
+    "display_name": "Random Forest",
+    "accuracy": 0.7821
+  },
+  "svc": {
+    "id": "svc",
+    "display_name": "Svc",
+    "accuracy": 0.7933
+  },
+  "knn": {
+    "id": "knn",
+    "display_name": "Knn",
+    "accuracy": 0.7486
+  }
+}
