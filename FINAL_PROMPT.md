@@ -9,7 +9,7 @@ All models are trained in `ml_service/build_models.py` on the same preprocessed 
 1. **Logistic Regression** — `LogisticRegression(max_iter=500)`
 2. **Decision Tree** — `DecisionTreeClassifier(criterion="entropy", max_depth=6)`
 3. **Random Forest** — `RandomForestClassifier(n_estimators=120, max_depth=8)`
-4. **Support Vector Machine (SVC)** — `SVC(kernel="rbf", probability=True)`
+4. **Support Vector Machine (SVM)** — `SVC(kernel="rbf", probability=True)`
 5. **K-Nearest Neighbors** — `KNeighborsClassifier(n_neighbors=7)`
 
 Artifacts: `ml_service/artifacts/model_*.joblib`, `metrics.json`, `feature_columns.joblib`, `scale_state.joblib`.

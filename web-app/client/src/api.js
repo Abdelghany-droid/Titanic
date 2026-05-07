@@ -1,4 +1,7 @@
-/** Empty in production (same origin); set in .env.development to hit the API directly. */
+/**
+ * Default to same-origin so Vite can proxy `/api` in dev and production can deploy behind one origin.
+ * Set VITE_API_URL to talk to the API directly (e.g. Capacitor/mobile or a remote API).
+ */
 const BASE = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 export async function login(username, password) {

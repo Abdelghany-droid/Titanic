@@ -10,6 +10,8 @@
     "dev": "npm run dev --workspace=titanic-web-client",
     "server": "npm run start --workspace=titanic-web-api",
     "client": "npm run dev --workspace=titanic-web-client",
-    "build:client": "npm run build --workspace=titanic-web-client"
+    "build:client": "npm run build --workspace=titanic-web-client",
+    "build": "npm run build:client",
+    "start": "npm run start --workspace=titanic-web-api"
   }
 }

@@ -1,6 +1,6 @@
 {
   "appId": "com.titanic.predictor",
-  "appName": "Titanic Predictor",
+  "appName": "Titanic",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

@@ -21,7 +21,7 @@ export default function Login({ onLoggedIn }) {
     <div className="app-shell">
       <div className="login-wrap">
         <div className="card login-card">
-          <h1>Predictor</h1>
+          <h1>Titanic</h1>
           <form className="grid-form" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="u">Username</label>

@@ -1,8 +1,32 @@
-[Project Name: Titanic Survival Predictor]
+[Project Name: Titanic Survival]
 
 
 Overview
 This project builds a machine learning pipeline to predict passenger survival on the Titanic based on historical data. It includes automated data validation, cleaning, and preprocessing modules.
+
+Web App (Production)
+This repo also includes a React UI + Node API under `web-app/`.
+
+Prerequisites (Web)
+.Python 3.11+
+.Node.js 18+
+
+One-time setup (Web)
+1. Put `Titanic_train.csv` inside `data/`
+2. Build ML artifacts:
+   py -3 ml_service\\build_models.py
+
+Run (Production mode)
+1. npm install
+2. npm run build
+3. Set environment variables (see `.env.example`):
+   - NODE_ENV=production
+   - AUTH_USER=...
+   - AUTH_PASS=...
+   - ALLOWED_ORIGINS=https://your-domain.com   (required in production)
+4. npm start
+
+Health check: GET /health
 
 
 Project Structure

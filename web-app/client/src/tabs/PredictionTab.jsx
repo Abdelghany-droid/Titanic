@@ -58,6 +58,19 @@ export default function PredictionTab({ token }) {
       };
       const data = await predict(token, model, payload);
       setResult(data);
+      try {
+        localStorage.setItem(
+          "titanic:lastPrediction",
+          JSON.stringify({
+            at: Date.now(),
+            model,
+            features: payload,
+            result: data,
+          })
+        );
+      } catch {
+        // ignore storage errors (private mode, etc.)
+      }
     } catch (e2) {
       setErr(e2.message || "Error");
     } finally {
