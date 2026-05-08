@@ -120,8 +120,8 @@ function displayModelName(id) {
     logistic_regression: "Logistic Regression",
     decision_tree: "Decision Tree",
     random_forest: "Random Forest",
-    svc: "Support Vector Machine (SVM)",
-    knn: "K-Nearest Neighbors",
+    svm: "Support Vector Machine (SVM)",
+    knn: "K-Nearest Neighbors (KNN)",
   };
   return map[id] || id;
 }

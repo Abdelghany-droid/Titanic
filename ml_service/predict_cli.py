@@ -16,6 +16,12 @@ ARTIFACTS = Path(__file__).resolve().parent / "artifacts"
 sys.path.insert(0, str(ROOT / "src"))
 
 from Data_Preprocessing import preprocess  # noqa: E402
+from models.artifact_store import (  # noqa: E402
+    load_feature_columns,
+    load_model,
+    load_scale_state,
+    model_path,
+)
 
 
 def raw_row_to_frame(payload: dict) -> pd.DataFrame:
@@ -48,13 +54,13 @@ def apply_scale(df: pd.DataFrame, scale_state: dict) -> pd.DataFrame:
 
 
 def predict_one(model_id: str, features: dict) -> dict:
-    model_path = ARTIFACTS / f"model_{model_id}.joblib"
-    if not model_path.exists():
+    p = model_path(model_id)
+    if not p.exists():
         return {"ok": False, "error": f"Unknown or missing model: {model_id}"}
 
-    feature_columns: list = joblib.load(ARTIFACTS / "feature_columns.joblib")
-    scale_state: dict = joblib.load(ARTIFACTS / "scale_state.joblib")
-    model = joblib.load(model_path)
+    feature_columns: list = load_feature_columns()
+    scale_state: dict = load_scale_state()
+    model = load_model(model_id)
 
     df = raw_row_to_frame(features)
     df = preprocess(df)

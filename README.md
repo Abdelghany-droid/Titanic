@@ -26,7 +26,56 @@ Run (Production mode)
    - ALLOWED_ORIGINS=https://your-domain.com   (required in production)
 4. npm start
 
+Run (Local development)
+1. Start the API (Terminal 1):
+   - npm run server
+2. Start the UI (Terminal 2):
+   - npm run dev
+
+If you see `:5173/api/login` returning **500** in the browser console, it almost always means the
+UI (Vite) proxy cannot reach the API at `http://127.0.0.1:3847` (the API isn’t running or is on a different port).
+Confirm the API is up at: `http://127.0.0.1:3847/health`.
+
+If you see Vite log `Error: connect ECONNREFUSED 127.0.0.1:3847`, it means **nothing is listening on port 3847**.
+Start the API with `npm run server` (from the repo root) or update the dev proxy target:
+- Set `API_URL=http://127.0.0.1:<your-port>` before running `npm run dev` (from `web-app/client`)
+- Or set `VITE_API_URL` if you want the client to talk to a remote API directly.
+
 Health check: GET /health
+
+Deploy on Netlify (Frontend) + Separate Backend (Required)
+Netlify hosts static files only. The endpoints `/api/login`, `/api/predict`, `/api/models`, `/api/charts`
+must be served by the Node API (`web-app/server`) running somewhere else.
+
+1) Deploy backend (Node API)
+- Run this on a server that supports Node + Python (VPS / Render / Railway).
+- Set env vars (see `.env.example`), at minimum:
+  - NODE_ENV=production
+  - AUTH_USER=...
+  - AUTH_PASS=...
+  - ALLOWED_ORIGINS=https://<your-netlify-site>.netlify.app
+- Start with:
+  - npm install
+  - py -3 ml_service\\build_models.py
+  - npm start
+
+2) Deploy frontend on Netlify
+- Build command: `npm install && npm run build --workspace=titanic-web-client`
+- Publish directory: `web-app/client/dist`
+- Environment variable (Netlify → Site settings → Environment variables):
+  - VITE_API_URL=https://<your-backend-domain>
+
+Then redeploy the Netlify site. Login will work because the frontend will call:
+`VITE_API_URL + /api/login` instead of Netlify’s `/api/login` (404).
+
+Docker (Backend in one command)
+If you want a production-like run locally or on a VPS:
+1) Put `Titanic_train.csv` into `./data/`
+2) Copy `.env.example` → `.env` and edit values (optional)
+3) Run:
+   docker compose up --build
+
+API will be on: http://localhost:3847
 
 
 Project Structure

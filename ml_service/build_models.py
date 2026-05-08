@@ -15,8 +15,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
 from sklearn.model_selection import train_test_split
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,17 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from Data_Preprocessing import preprocess, separate_target  # noqa: E402
 
-MODEL_BUILDERS = {
-    "logistic_regression": lambda: LogisticRegression(max_iter=500, random_state=42),
-    "decision_tree": lambda: DecisionTreeClassifier(
-        criterion="entropy", max_depth=6, random_state=42
-    ),
-    "random_forest": lambda: RandomForestClassifier(
-        n_estimators=120, max_depth=8, random_state=42
-    ),
-    "svc": lambda: SVC(kernel="rbf", probability=True, random_state=42),
-    "knn": lambda: KNeighborsClassifier(n_neighbors=7),
-}
+from models.model_registry import get_model_specs  # noqa: E402
 
 
 def scale_columns(
@@ -94,14 +82,15 @@ def main() -> None:
     (ARTIFACTS / "training_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
 
     metrics: dict[str, dict] = {}
-    for name, factory in MODEL_BUILDERS.items():
-        model = factory()
+    for spec in get_model_specs():
+        name = spec.id
+        model = spec.builder()
         model.fit(X_train, y_train)
         pred = model.predict(X_test)
         acc = float(accuracy_score(y_test, pred))
         metrics[name] = {
             "id": name,
-            "display_name": name.replace("_", " ").title(),
+            "display_name": spec.display_name,
             "accuracy": round(acc, 4),
         }
         joblib.dump(model, ARTIFACTS / f"model_{name}.joblib")

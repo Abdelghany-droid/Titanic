@@ -220,3 +220,6 @@ __marimo__/
 # Web stack (workspaces hoist deps to repo root node_modules/)
 node_modules/
 web-app/client/dist/
+
+# Local data (keep CSVs out of git if needed)
+data/

@@ -14,14 +14,14 @@
     "display_name": "Random Forest",
     "accuracy": 0.7821
   },
-  "svc": {
-    "id": "svc",
-    "display_name": "Svc",
+  "svm": {
+    "id": "svm",
+    "display_name": "Support Vector Machine (SVM)",
     "accuracy": 0.7933
   },
   "knn": {
     "id": "knn",
-    "display_name": "Knn",
+    "display_name": "K-Nearest Neighbors (KNN)",
     "accuracy": 0.7486
   }
 }

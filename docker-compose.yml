@@ -1,0 +1,15 @@
+services:
+  titanic:
+    build: .
+    ports:
+      - "3847:3847"
+    environment:
+      - NODE_ENV=production
+      - PORT=3847
+      - AUTH_USER=${AUTH_USER:-Abdelghany}
+      - AUTH_PASS=${AUTH_PASS:-123456}
+      # Set this to your frontend origin(s) in production
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3847}
+    # Put Titanic_train.csv in ./data for charts/models
+    volumes:
+      - ./data:/app/data:ro

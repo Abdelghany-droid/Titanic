@@ -1,0 +1,8 @@
+[build]
+  command = "npm install && npm run build --workspace=titanic-web-client"
+  publish = "web-app/client/dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
