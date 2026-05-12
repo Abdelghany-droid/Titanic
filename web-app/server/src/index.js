@@ -6,12 +6,15 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import { insertLoginEvent, insertPrediction } from "./supabaseDb.js";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..", "..", "..");
 const DATA_CSV = path.join(PROJECT_ROOT, "data", "Titanic_train.csv");
 const ML_DIR = path.join(PROJECT_ROOT, "ml_service");
 const PREDICT_SCRIPT = path.join(ML_DIR, "predict_cli.py");
 const METRICS_JSON = path.join(ML_DIR, "artifacts", "metrics.json");
+const CLIENT_DIST = path.join(PROJECT_ROOT, "web-app", "client", "dist");
 
 const NODE_ENV = process.env.NODE_ENV || "development";
 const IS_PROD = NODE_ENV === "production";
@@ -58,6 +61,7 @@ function requireAuth(req, res, next) {
     if (user !== AUTH.username) {
       return res.status(401).json({ error: "Unauthorized" });
     }
+    req.authUser = user;
   } catch {
     return res.status(401).json({ error: "Unauthorized" });
   }
@@ -68,12 +72,57 @@ app.get("/health", (req, res) => {
   res.json({ ok: true, env: NODE_ENV });
 });
 
-app.post("/api/login", (req, res) => {
+app.get("/", (req, res) => {
+  if (IS_PROD && fs.existsSync(CLIENT_DIST)) {
+    return res.sendFile(path.join(CLIENT_DIST, "index.html"));
+  }
+  if (req.accepts("html")) {
+    return res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Titanic API</title>
+</head>
+<body>
+  <h1>Titanic survival API</h1>
+  <p>This port is the backend. In development, open the app UI at
+    <a href="http://localhost:5173/">http://localhost:5173/</a>.</p>
+  <ul>
+    <li><a href="/health"><code>GET /health</code></a></li>
+    <li><code>POST /api/login</code></li>
+    <li><code>GET /api/models</code> (Bearer token)</li>
+    <li><code>POST /api/predict</code> (Bearer token)</li>
+    <li><code>GET /api/charts</code> (Bearer token)</li>
+  </ul>
+</body>
+</html>`);
+  }
+  res.json({
+    ok: true,
+    service: "titanic-web-api",
+    env: NODE_ENV,
+    endpoints: {
+      health: "GET /health",
+      login: "POST /api/login",
+      models: "GET /api/models",
+      predict: "POST /api/predict",
+      charts: "GET /api/charts",
+    },
+    devUi: "http://localhost:5173/",
+  });
+});
+
+app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body || {};
     if (username === AUTH.username && password === AUTH.password) {
       const token = Buffer.from(`${AUTH.username}:${Date.now()}`, "utf8").toString("base64");
+      await insertLoginEvent(req, { username: AUTH.username, success: true });
       return res.json({ ok: true, token });
+    }
+    if (typeof username === "string" && username.length) {
+      await insertLoginEvent(req, { username, success: false });
     }
     return res.status(401).json({ ok: false, error: "Invalid credentials" });
   } catch (err) {
@@ -200,6 +249,7 @@ app.post("/api/predict", requireAuth, async (req, res) => {
     if (!result.ok) {
       return res.status(400).json(result);
     }
+    await insertPrediction(req, { modelId: model, features, result });
     res.json(result);
   } catch (e) {
     res.status(500).json({ ok: false, error: String(e.message) });
@@ -278,7 +328,6 @@ function binAges(ages, rows) {
 }
 
 // Production: serve the built client (single-origin deploy)
-const CLIENT_DIST = path.join(PROJECT_ROOT, "web-app", "client", "dist");
 if (IS_PROD && fs.existsSync(CLIENT_DIST)) {
   app.use(express.static(CLIENT_DIST));
   app.get("*", (req, res) => {

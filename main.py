@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 from sklearn.preprocessing import LabelEncoder
@@ -10,9 +12,16 @@ from sklearn.metrics import accuracy_score
 
 
 
-# Read Data
+# Read Data (path anchored to this file; works on Windows and any cwd)
 
-df = pd.read_csv("../Titanic_train - Titanic_train.csv")
+BASE_DIR = Path(__file__).resolve().parent
+csv_path = BASE_DIR.parent.parent / "Titanic_train - Titanic_train.csv"
+if not csv_path.is_file():
+    raise FileNotFoundError(
+        f"Titanic dataset not found at {csv_path}. "
+        "Place 'Titanic_train - Titanic_train.csv' two levels above this script's directory."
+    )
+df = pd.read_csv(csv_path)
 
 
 
@@ -66,9 +75,10 @@ X_test['Sex'] = le.transform(X_test['Sex'])
 
 # One-Hot Encode Embarked
 
-X_train = pd.get_dummies(X_train,columns=['Embarked'])
+X_train = pd.get_dummies(X_train, columns=["Embarked"])
+X_test = pd.get_dummies(X_test, columns=["Embarked"])
 
-X_test = pd.get_dummies(X_test,columns=['Embarked'])
+X_train, X_test = X_train.align(X_test, join="left", axis=1, fill_value=0)
 
 # Feature Scaling
 

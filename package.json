@@ -1,7 +1,7 @@
 {
   "name": "titanic-survival-stack",
   "private": true,
-  "description": "Root workspace: npm install, then npm run server (API) and npm run dev (UI)",
+  "description": "Root workspace: npm install, then npm run dev:stack (API + Vite UI together) or npm run server + npm run dev in two terminals",
   "workspaces": [
     "web-app/server",
     "web-app/client"
@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "npm run dev --workspace=titanic-web-client",
     "server": "npm run start --workspace=titanic-web-api",
+    "server:dev": "npm run dev --workspace=titanic-web-api",
     "client": "npm run dev --workspace=titanic-web-client",
+    "dev:stack": "node scripts/dev-stack.mjs",
     "build:client": "npm run build --workspace=titanic-web-client",
     "build": "npm run build:client",
     "start": "npm run start --workspace=titanic-web-api"

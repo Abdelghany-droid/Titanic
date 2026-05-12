@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchModels, predict } from "../api.js";
 
 const DEFAULT_FEATURES = {
@@ -11,11 +11,38 @@ const DEFAULT_FEATURES = {
   Embarked: "S",
 };
 
+const STORAGE_KEY = "titanic:lastPrediction";
+
+function readStoredPrediction() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o?.result || o.result.ok !== true) return null;
+    return {
+      model: typeof o.model === "string" ? o.model : "logistic_regression",
+      features: { ...DEFAULT_FEATURES, ...o.features },
+      result: o.result,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function PredictionTab({ token }) {
+  const initial = useMemo(() => {
+    const s = readStoredPrediction();
+    return {
+      model: s?.model ?? "logistic_regression",
+      features: { ...DEFAULT_FEATURES, ...s?.features },
+      result: s?.result ?? null,
+    };
+  }, []);
+
   const [models, setModels] = useState([]);
-  const [model, setModel] = useState("logistic_regression");
-  const [features, setFeatures] = useState({ ...DEFAULT_FEATURES });
-  const [result, setResult] = useState(null);
+  const [model, setModel] = useState(initial.model);
+  const [features, setFeatures] = useState(initial.features);
+  const [result, setResult] = useState(initial.result);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
@@ -26,7 +53,10 @@ export default function PredictionTab({ token }) {
         const data = await fetchModels(token);
         if (!cancelled && data.models?.length) {
           setModels(data.models);
-          setModel(data.models[0].id);
+          setModel((prev) => {
+            const ids = new Set(data.models.map((m) => m.id));
+            return ids.has(prev) ? prev : data.models[0].id;
+          });
         }
       } catch {
         if (!cancelled) setErr("Could not load models. Run ml_service/build_models.py");
@@ -60,7 +90,7 @@ export default function PredictionTab({ token }) {
       setResult(data);
       try {
         localStorage.setItem(
-          "titanic:lastPrediction",
+          STORAGE_KEY,
           JSON.stringify({
             at: Date.now(),
             model,
